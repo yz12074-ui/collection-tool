@@ -13,7 +13,7 @@ This repo has three layers:
 | **Refind** | At the top of the page, describe what you're working on, e.g. "a loading state for an AI feature". It returns 3 saves, not a list, each with why it fits and one thing to borrow. "Used it" moves the **Used X / N** counter. Below that, all your saves scroll endlessly. | `index.html`, 找回参考 / Find a reference |
 | **Reuse** | Inside Claude, type `/collection-reuse` while you're making something. It pulls up to 3 saves into the work, cites their links, applies the idea and marks them used. When it isn't sure, it hands you the collection link and 3 candidates, and asks. When enough takeaways agree on one concept, it offers to merge them into a skill. | `skills/collection-reuse/SKILL.md` |
 
-The user flow, matching logic and data fields are in [`docs/how-it-works.md`](docs/how-it-works.md).
+The user flow, matching logic and data fields are in [`docs/how-it-works.md`](docs/how-it-works.md). The design process (pain points, what v1 got wrong, what changed in v2) is in [`docs/design-process.png`](docs/design-process.png).
 
 ## Install (about 5 minutes)
 
@@ -37,6 +37,7 @@ index.html                        the collection page (save + refind), 中 / EN
 skills/collection-reuse/SKILL.md  the reuse skill (中英双语)
 examples/seed.json                8 sample references (public resources)
 docs/how-it-works.md              user flow, matching logic, data fields
+docs/design-process.png           design process board: pain points, v1 review, next steps
 tools/offline-match-check.js      run with node after changing offline matching
 INSTALL_PROMPT.md                 the prompt that publishes the page in your Claude
 ```
