@@ -161,6 +161,9 @@ h1 small{font-size:13px;color:var(--ink3);font-weight:500;letter-spacing:0;margi
 /* 找回参考 */
 .used-m{margin-left:auto;font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .used-m b{color:var(--green);font-size:15px}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.lang button{border:0;background:none;height:36px;min-width:40px;padding:0 10px;font-size:13px;color:var(--ink2)}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 .find{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:34px}
 .find h2{font-size:20px;letter-spacing:-.02em;margin:0 0 4px}
 .find .sub{color:var(--ink3);font-size:13px;margin:0 0 14px}
@@ -172,6 +175,7 @@ h1 small{font-size:13px;color:var(--ink3);font-weight:500;letter-spacing:0;margi
 .eg button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--ink2)}
 .eg button:hover{border-color:var(--blue);color:var(--blue)}
 .mode{margin-top:12px;font-size:12px;color:var(--ink3);display:flex;gap:6px;align-items:center}
+.mode .lnk{border:0;background:none;color:var(--blue);font-size:12px;padding:0 0 0 6px;text-decoration:underline}
 .mode i{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none}.mode.ai i{background:var(--blue)}
 #fout:not(:empty){margin-top:18px}
 #fout .run{max-width:520px}
@@ -196,7 +200,9 @@ h1 small{font-size:13px;color:var(--ink3);font-weight:500;letter-spacing:0;margi
 .colhead{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .colhead h2{font-size:18px;letter-spacing:-.02em;margin:0}
 #more{min-height:48px;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:12.5px}
-@media (max-width:900px){.picks{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.picks{grid-template-columns:minmax(0,1fr)}.pick{flex-direction:row}.pick .cover{width:34%;flex:none;aspect-ratio:auto;min-height:150px}}
+@media (max-width:560px){.pick{flex-direction:column}.pick .cover{width:auto;aspect-ratio:16/9;min-height:0}}
+.tabs{overflow-y:hidden}
 @media (max-width:560px){.frow{flex-direction:column}.find{padding:16px}}
 
 /* add modal */
@@ -256,23 +262,24 @@ h1 small{font-size:13px;color:var(--ink3);font-weight:500;letter-spacing:0;margi
 <body>
 <div class="wrap">
   <header>
-    <h1>收藏夹<small id="count"></small></h1>
+    <h1><span data-en="Saves">收藏夹</span><small id="count"></small></h1>
     <span class="used-m" id="usedM"></span>
-    <button class="btn primary" id="addBtn">＋ 添加</button>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <button class="btn primary" id="addBtn" data-en="＋ Add">＋ 添加</button>
   </header>
   <section class="find" aria-labelledby="fT">
-    <h2 id="fT">找回参考</h2>
-    <p class="sub">写一句你在做什么，从收藏里挑 3 条，每条给一个能直接用的点。</p>
+    <h2 id="fT" data-en="Find a reference">找回参考</h2>
+    <p class="sub" data-en="Write one line about what you're working on; get 3 saves, each with one thing you can use right away.">写一句你在做什么，从收藏里挑 3 条，每条给一个能直接用的点。</p>
     <form class="frow" id="fForm" autocomplete="off">
-      <input id="fTask" maxlength="120" placeholder="例如：给 AI 功能设计加载状态" enterkeyhint="search" aria-label="你现在在做什么">
-      <button class="btn blue" id="fGo">找 3 条参考</button>
+      <input id="fTask" maxlength="120" data-en-ph="e.g. Design loading states for an AI feature" placeholder="例如：给 AI 功能设计加载状态" enterkeyhint="search" aria-label="你现在在做什么">
+      <button class="btn blue" id="fGo" data-en="Find 3 references">找 3 条参考</button>
     </form>
-    <div class="eg" id="fEg">试试：<button type="button">给 AI 功能设计加载状态</button><button type="button">做作品集首页的项目轮播</button><button type="button">给 App 做空状态和报错提示</button><button type="button">设计智能手表的心率提醒</button></div>
-    <div class="mode" id="fMode"><i></i><span>正在检查能不能用 Claude 匹配…</span></div>
+    <div class="eg" id="fEg"><span data-en="Try:">试试：</span><button type="button" data-en="Design loading states for an AI feature">给 AI 功能设计加载状态</button><button type="button" data-en="Project carousel for my portfolio homepage">做作品集首页的项目轮播</button><button type="button" data-en="Empty states and error messages for an app">给 App 做空状态和报错提示</button><button type="button" data-en="Heart-rate alert for a smartwatch">设计智能手表的心率提醒</button></div>
+    <div class="mode" id="fMode"><i></i><span>正在检查能不能用 Claude 匹配…</span><button type="button" class="lnk" id="fSwitch" hidden></button></div>
     <div id="fout" aria-live="polite"></div>
   </section>
   <div class="colhead">
-    <h2>我的收藏</h2>
+    <h2 data-en="My saves">我的收藏</h2>
     <div class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" placeholder="搜标题、备注、标签…">
@@ -293,38 +300,38 @@ h1 small{font-size:13px;color:var(--ink3);font-weight:500;letter-spacing:0;margi
     <button class="btn ghost" id="closeD">✕</button>
     <span class="saved" id="savedNote"></span>
     <span class="sp"></span>
-    <a class="btn" id="openLink" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">打开原链接 ↗</a>
-    <button class="btn danger" id="delBtn">删除</button>
+    <a class="btn" id="openLink" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" data-en="Open original ↗">打开原链接 ↗</a>
+    <button class="btn danger" id="delBtn" data-en="Delete">删除</button>
   </div>
   <div class="db" id="dbody"></div>
 </aside>
 
 <div class="scrim mscrim" id="mscrim"></div>
 <div class="modal" id="modal" role="dialog" aria-label="添加收藏">
-  <div class="mh"><h2>添加收藏</h2><button class="btn ghost" id="closeM">✕</button></div>
+  <div class="mh"><h2 data-en="Add a save">添加收藏</h2><button class="btn ghost" id="closeM">✕</button></div>
   <div class="mb" id="mbody">
-    <textarea id="inText" placeholder="粘贴链接、小红书分享文字，或者直接写图文内容…"></textarea>
-    <div class="drop" id="drop">把视频或图片拖到这里，或 <u>点击选择</u><br><span class="hint">视频会自动截一帧当封面，并在卡片上循环预览</span></div>
+    <textarea id="inText" data-en-ph="Paste a link or Xiaohongshu share text, or write notes…" placeholder="粘贴链接、小红书分享文字，或者直接写图文内容…"></textarea>
+    <div class="drop" id="drop"><span data-en="Drop videos or images here, or click to choose">把视频或图片拖到这里，或点击选择</span><br><span class="hint" data-en="A video gets a cover frame and loops on its card">视频会自动截一帧当封面，并在卡片上循环预览</span></div>
     <input type="file" id="fileIn" accept="video/*,image/*" multiple hidden>
     <div class="files" id="files"></div>
-    <label class="check" id="aiRow"><input type="checkbox" id="aiChk" checked> 让 Claude 自动起标题、分类、写要点</label>
+    <label class="check" id="aiRow"><input type="checkbox" id="aiChk" checked> <span data-en="Let Claude write the title, category and notes">让 Claude 自动起标题、分类、写要点</span></label>
     <div class="manual" id="manual" hidden>
       <div class="fields" style="margin:0">
-        <label>标题</label><input id="mTitle" placeholder="不填就用内容第一行">
-        <label>分类</label><select id="mCat"></select>
-        <label>参考点</label><div class="toggles" id="mRefs"></div>
-        <label>标签</label><input id="mTags" placeholder="用顿号或逗号分开">
-        <label id="mPriceL" hidden>价格</label><input id="mPrice" hidden placeholder="比如 ¥299">
-        <label>备注</label><textarea id="mNote" placeholder="一两句话：为什么存它、想学什么"></textarea>
+        <label data-en="Title">标题</label><input id="mTitle" data-en-ph="Leave empty to use the first line" placeholder="不填就用内容第一行">
+        <label data-en="Category">分类</label><select id="mCat"></select>
+        <label data-en="Learn for">参考点</label><div class="toggles" id="mRefs"></div>
+        <label data-en="Tags">标签</label><input id="mTags" data-en-ph="Separate with commas" placeholder="用顿号或逗号分开">
+        <label id="mPriceL" hidden data-en="Price">价格</label><input id="mPrice" hidden placeholder="比如 ¥299">
+        <label data-en="Note">备注</label><textarea id="mNote" data-en-ph="A line or two: why you saved it, what to learn" placeholder="一两句话：为什么存它、想学什么"></textarea>
       </div>
     </div>
     <div id="run"></div>
-    <div class="mf"><span class="hint" id="mhint"></span><span class="sp"></span><button class="btn" id="cancelM">取消</button><button class="btn blue" id="saveM">保存</button></div>
+    <div class="mf"><span class="hint" id="mhint"></span><span class="sp"></span><button class="btn" id="cancelM" data-en="Cancel">取消</button><button class="btn blue" id="saveM" data-en="Save">保存</button></div>
   </div>
 </div>
 
 <div class="scrim cscrim" id="cscrim"></div>
-<div class="confirm" id="confirm"><p id="cmsg"></p><div class="mf"><button class="btn" id="cNo">取消</button><button class="btn primary" id="cYes" style="background:var(--red);border-color:var(--red)">删除</button></div></div>
+<div class="confirm" id="confirm"><p id="cmsg"></p><div class="mf"><button class="btn" id="cNo" data-en="Cancel">取消</button><button class="btn primary" id="cYes" style="background:var(--red);border-color:var(--red)" data-en="Delete">删除</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -332,6 +339,13 @@ const CATS=["设计技巧","设计灵感","项目参考","App 参考","视频风
 const REFS=["叙事","交互","视觉","技术","玩法/机制","商业"];
 const STATUSES=["待看","看过","用过"];
 const SOURCES=["小红书","网站","上传","Claude 补充"];
+let lang=(()=>{try{return localStorage.getItem("sc.lang")||"zh"}catch(e){return"zh"}})();
+const L=(z,e)=>lang==="en"?e:z;
+const CAT_EN={"设计技巧":"Design technique","设计灵感":"Inspiration","项目参考":"Project reference","App 参考":"App reference","视频风格":"Video style","UI 组件库":"UI library","AI 工具":"AI tool","效率工具":"Productivity","求职与比赛":"Jobs & awards","商品":"Products","拆解笔记":"Breakdown","未分类":"Uncategorized"};
+const REF_EN={"叙事":"Narrative","交互":"Interaction","视觉":"Visual","技术":"Tech","玩法/机制":"Mechanics","商业":"Business"};
+const ST_EN={"待看":"To watch","看过":"Seen","用过":"Used"};
+const cn=c=>L(c,CAT_EN[c]||c),rn=r=>L(r,REF_EN[r]||r),sn=s=>L(s,ST_EN[s]||s);
+const tt=i=>lang==="en"&&i.titleEn||i.title,nt=i=>lang==="en"&&i.noteEn||i.note;
 const PH={"设计技巧":["#EEF2FF","#DCE5FF"],"设计灵感":["#FFF1F3","#FDE0E6"],"项目参考":["#FFF6E8","#FCE7C6"],"App 参考":["#EAF6FF","#D3EBFF"],"UI 组件库":["#F3EEFF","#E3D8FF"],"AI 工具":["#ECF8F0","#D3EFDC"],"效率工具":["#FFFBE6","#FBF0B8"],"商品":["#FFEFEA","#FBD9CF"],"拆解笔记":["#F1F1EE","#E2E2DC"],"视频风格":["#E9F0FF","#D0DEFF"],"求职与比赛":["#F4F1EA","#E6DFCF"],"未分类":["#F1F1EE","#E6E6E1"]};
 const XHS_NOTE="网页本身不能抓小红书。在聊天里跟 Claude 说「处理收藏夹」，它会用浏览器去抓标题、正文和封面；抓不到会在这里写明原因。";
 
@@ -349,7 +363,7 @@ function ts(it){return Date.parse(it.createdAt||"")||0}
 function live(){return items.filter(i=>!i.archived)}
 
 /* ---------- views ---------- */
-const VIEWS=[["all","全部"],["video","🎬 视频参考"],["sites","🔗 参考网站"],["inbox","待处理"]];
+const VIEWS=[["all","全部","All"],["video","🎬 视频参考","🎬 Videos"],["sites","🔗 参考网站","🔗 Sites"],["inbox","待处理","To process"]];
 const SGROUPS=["网站灵感","动效与交互","App 与界面","组件与模板","字体与素材","AI 搭建与 Skill","代码做视频","上线后"];
 function filtered(){
   let a=(view==="inbox"?items:live()).slice().sort((x,y)=>ts(y)-ts(x));
@@ -357,18 +371,18 @@ function filtered(){
   if(view==="inbox") a=a.filter(i=>i.fetchStatus==="pending"||i.fetchStatus==="failed"||(i.category||"未分类")==="未分类");
   if(cat) a=a.filter(i=>(i.category||"未分类")===cat);
   if(ref) a=a.filter(i=>(i.refPoints||[]).includes(ref));
-  if(q){const k=q.toLowerCase();a=a.filter(i=>[i.title,i.note,i.body,i.mine,i.todo,i.gaps,(i.p||[]).map(x=>x.z).join(" "),(i.tags||[]).join(" "),i.category,i.url].join(" ").toLowerCase().includes(k))}
+  if(q){const k=q.toLowerCase();a=a.filter(i=>[i.title,i.titleEn,i.note,i.noteEn,i.body,i.mine,i.todo,i.gaps,(i.p||[]).map(x=>x.z).join(" "),(i.tags||[]).join(" "),i.category,i.url].join(" ").toLowerCase().includes(k))}
   return a;
 }
 function renderTabs(){
   const n={all:live().length,sites:sites.length,video:live().filter(i=>vids(i).length).length,inbox:items.filter(i=>i.fetchStatus==="pending"||i.fetchStatus==="failed"||(i.category||"未分类")==="未分类").length};
-  $("#tabs").innerHTML=VIEWS.map(([k,l])=>`<button class="tab ${view===k?"on":""}" data-v="${k}">${l}<span class="n">${n[k]}</span></button>`).join("");
+  $("#tabs").innerHTML=VIEWS.map(([k,l,le])=>`<button class="tab ${view===k?"on":""}" data-v="${k}">${L(l,le)}<span class="n">${n[k]}</span></button>`).join("");
   const used=CATS.filter(c=>items.some(i=>(i.category||"未分类")===c));
-  $("#chips").innerHTML=used.map(c=>`<button class="chip ${cat===c?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")+`<span class="sep"></span>`+REFS.map(r=>`<button class="chip ref ${ref===r?"on":""}" data-r="${esc(r)}">${esc(r)}</button>`).join("");
+  $("#chips").innerHTML=used.map(c=>`<button class="chip ${cat===c?"on":""}" data-c="${esc(c)}">${esc(cn(c))}</button>`).join("")+`<span class="sep"></span>`+REFS.map(r=>`<button class="chip ref ${ref===r?"on":""}" data-r="${esc(r)}">${esc(rn(r))}</button>`).join("");
   $("#chips").style.display=view==="sites"?"none":"";
-  $("#q").placeholder=view==="sites"?"搜网站名、用途…":"搜标题、备注、标签…";
-  $("#count").textContent=items.length?live().length+" 条":"";
-  $("#usedM").innerHTML=items.length?`用上了 <b>${live().filter(i=>i.status==="用过").length}</b> / ${live().length}`:"";
+  $("#q").placeholder=view==="sites"?L("搜网站名、用途…","Search sites…"):L("搜标题、备注、标签…","Search titles, notes, tags…");
+  $("#count").textContent=items.length?live().length+L(" 条"," saves"):"";
+  $("#usedM").innerHTML=items.length?`${L("用上了","Used")} <b>${live().filter(i=>i.status==="用过").length}</b> / ${live().length}`:"";
 }
 $("#tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;limit=PAGE;location.hash=view==="all"?"":view;render()};
 $("#chips").onclick=e=>{const c=e.target.closest("[data-c]"),r=e.target.closest("[data-r]");limit=PAGE;if(c)cat=cat===c.dataset.c?null:c.dataset.c;if(r)ref=ref===r.dataset.r?null:r.dataset.r;render()};
@@ -378,19 +392,19 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);view=VI
 function coverHTML(it){
   const v=vids(it)[0], im=it.cover&&it.cover.kind==="image"?it.cover:imgs(it)[0];
   let inner="";
-  if(v) inner=`<video muted loop playsinline preload="metadata" data-src="${esc(v.url)}" ${v.poster?`poster="${esc(v.poster)}"`:(im?`poster="${esc(im.url)}"`:"")}></video><span class="kind">▶ 视频</span>`;
-  else if(im) inner=`<img loading="lazy" src="${esc(im.url)}" alt=""><span class="kind">${im.name==="小红书封面"?"封面截图":"图片"}</span>`;
-  else{const [a,b]=PH[it.category||"未分类"]||PH["未分类"];inner=`<div class="ph" style="--phA:${a};--phB:${b}"><b>${esc(it.title||"未命名")}</b><span>${esc(host(it.url)||it.source||"")}</span></div>`}
+  if(v) inner=`<video muted loop playsinline preload="metadata" data-src="${esc(v.url)}" ${v.poster?`poster="${esc(v.poster)}"`:(im?`poster="${esc(im.url)}"`:"")}></video><span class="kind">${L("▶ 视频","▶ Video")}</span>`;
+  else if(im) inner=`<img loading="lazy" src="${esc(im.url)}" alt=""><span class="kind">${im.name==="小红书封面"?L("封面截图","Cover"):L("图片","Image")}</span>`;
+  else{const [a,b]=PH[it.category||"未分类"]||PH["未分类"];inner=`<div class="ph" style="--phA:${a};--phB:${b}"><b>${esc(tt(it)||L("未命名","Untitled"))}</b><span>${esc(host(it.url)||it.source||"")}</span></div>`}
   let flag="";
-  if(it.fetchStatus==="pending") flag=`<span class="flag pending">待抓取</span>`;
-  else if(it.fetchStatus==="failed") flag=`<span class="flag failed">抓不到</span>`;
-  else if(it.aiStatus==="running") flag=`<span class="flag ai">整理中…</span>`;
+  if(it.fetchStatus==="pending") flag=`<span class="flag pending">${L("待抓取","To fetch")}</span>`;
+  else if(it.fetchStatus==="failed") flag=`<span class="flag failed">${L("抓不到","Not fetched")}</span>`;
+  else if(it.aiStatus==="running") flag=`<span class="flag ai">${L("整理中…","Sorting…")}</span>`;
   return `<div class="cover">${inner}${flag}</div>`;
 }
 function cardHTML(it){
-  const refs=(it.refPoints||[]).map(r=>`<span class="pill ref">${esc(r)}</span>`).join("");
-  const st=it.status&&it.status!=="待看"?`<span class="pill st-${esc(it.status)}">${esc(it.status)}</span>`:"";
-  return `<article class="card" data-id="${esc(it.id)}">${coverHTML(it)}<div class="meta"><div class="t">${esc(it.title||"未命名")}</div>${it.note?`<div class="n">${esc(it.note)}</div>`:""}<div class="row"><span class="pill cat">${esc(it.category||"未分类")}</span>${refs}${st}</div></div></article>`;
+  const refs=(it.refPoints||[]).map(r=>`<span class="pill ref">${esc(rn(r))}</span>`).join("");
+  const st=it.status&&it.status!=="待看"?`<span class="pill st-${esc(it.status)}">${esc(sn(it.status))}</span>`:"";
+  return `<article class="card" data-id="${esc(it.id)}">${coverHTML(it)}<div class="meta"><div class="t">${esc(tt(it)||L("未命名","Untitled"))}</div>${nt(it)?`<div class="n">${esc(nt(it))}</div>`:""}<div class="row"><span class="pill cat">${esc(cn(it.category||"未分类"))}</span>${refs}${st}</div></div></article>`;
 }
 let io=null;
 function wireVideos(){
@@ -405,14 +419,14 @@ function renderSites(){
   if(q){const k=q.toLowerCase();a=a.filter(s=>[s.name,s.desc,s.url,s.group].join(" ").toLowerCase().includes(k))}
   const groups=[...SGROUPS,...sites.map(s=>s.group||"其他")].filter((g,i,arr)=>arr.indexOf(g)===i);
   const present=groups.filter(g=>sites.some(s=>(s.group||"其他")===g));
-  let html=`<div class="sbar">${present.map(g=>`<button class="chip ${siteGroup===g?"on":""}" data-sg="${esc(g)}">${esc(g)}</button>`).join("")}<span class="sp"></span><span class="hint">点卡片直接打开网站</span><button class="btn" id="addSite">${addingSite?"收起":"＋ 加网站"}</button></div>`;
+  let html=`<div class="sbar">${present.map(g=>`<button class="chip ${siteGroup===g?"on":""}" data-sg="${esc(g)}">${esc(g)}</button>`).join("")}<span class="sp"></span><span class="hint">${L("点卡片直接打开网站","Click a card to open the site")}</span><button class="btn" id="addSite">${addingSite?L("收起","Close"):L("＋ 加网站","＋ Add site")}</button></div>`;
   if(addingSite) html+=`<form class="sform" id="sform"><div class="fields"><label>名称</label><input id="sName" required placeholder="比如 Godly"><label>网址</label><input id="sUrl" required placeholder="https://"><label>分组</label><select id="sGroup">${groups.map(g=>`<option ${g===(siteGroup||groups[0])?"selected":""}>${esc(g)}</option>`).join("")}</select><label>用途</label><input id="sDesc" placeholder="一句话：去这里找什么"></div><div class="mf"><span class="hint" id="shint"></span><span class="sp"></span><button type="button" class="btn" id="sCancel">取消</button><button class="btn blue" type="submit">保存</button></div></form>`;
   const show=present.filter(g=>!siteGroup||g===siteGroup);
   const sec=show.map(g=>{const list=a.filter(s=>(s.group||"其他")===g);if(!list.length)return "";
     return `<section class="sgroup"><h2>${esc(g)}<span>${list.length}</span></h2><div class="sgrid">${list.map(s=>{const [bg,fg]=siteTint(s.name||s.url||"?");const ch=(s.name||host(s.url)||"?").replace(/^[^\p{L}\p{N}]+/u,"").charAt(0).toUpperCase()||"?";
       const from=(s.from||[]).map(id=>items.find(i=>i.id===id)).filter(Boolean);
-      return `<div class="site"><a class="site-a" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="mono${s.logo?" has-logo":""}" style="background:${bg};color:${fg}">${esc(ch)}${s.logo?`<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-logo');this.remove()">`:""}</span><span class="sbody"><b>${esc(s.name||host(s.url))}<i>↗</i></b><span class="host">${esc(host(s.url)+(()=>{try{const p=new URL(s.url).pathname;return p&&p!=="/"?p:""}catch(e){return""}})())}</span>${s.desc?`<span class="sd">${esc(s.desc)}</span>`:""}</span></a><div class="sfoot">${from.length?"来自":""}${from.map(i=>`<button data-open="${esc(i.id)}" title="${esc(i.title)}">${esc(i.title)}</button>`).join("")}<button class="sdel" data-sdel="${esc(s.id)}">删除</button></div></div>`}).join("")}</div></section>`}).join("");
-  html+=sec||`<div class="empty">${sites.length?"没有符合条件的网站。":"还没有参考网站。点「＋ 加网站」，或者在聊天里让 Claude 从收藏里整理。"}</div>`;
+      return `<div class="site"><a class="site-a" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="mono${s.logo?" has-logo":""}" style="background:${bg};color:${fg}">${esc(ch)}${s.logo?`<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has-logo');this.remove()">`:""}</span><span class="sbody"><b>${esc(s.name||host(s.url))}<i>↗</i></b><span class="host">${esc(host(s.url)+(()=>{try{const p=new URL(s.url).pathname;return p&&p!=="/"?p:""}catch(e){return""}})())}</span>${s.desc?`<span class="sd">${esc(s.desc)}</span>`:""}</span></a><div class="sfoot">${from.length?L("来自","From"):""}${from.map(i=>`<button data-open="${esc(i.id)}" title="${esc(i.title)}">${esc(i.title)}</button>`).join("")}<button class="sdel" data-sdel="${esc(s.id)}">${L("删除","Delete")}</button></div></div>`}).join("")}</div></section>`}).join("");
+  html+=sec||`<div class="empty">${sites.length?L("没有符合条件的网站。","No sites match."):L("还没有参考网站。点「＋ 加网站」，或者在聊天里让 Claude 从收藏里整理。","No reference sites yet. Click “＋ Add site”.")}</div>`;
   el.innerHTML=html;
   const f=$("#sform");
   if(f){$("#sName").focus();$("#sCancel").onclick=()=>{addingSite=false;renderSites()};
@@ -437,10 +451,10 @@ function renderGrid(){
   $("#sites").hidden=true;
   const a=filtered();
   $("#grid").innerHTML=a.slice(0,limit).map(cardHTML).join("");
-  $("#more").textContent=a.length>limit?"继续往下滑加载更多…":(a.length>PAGE?`已经到底了 · 共 ${a.length} 条`:"");
+  $("#more").textContent=a.length>limit?L("继续往下滑加载更多…","Scroll for more…"):(a.length>PAGE?L(`已经到底了 · 共 ${a.length} 条`,`That's all · ${a.length} saves`):"");
   const em=$("#empty");
-  if(!items.length){em.hidden=false;em.innerHTML=db?"还没有收藏。点右上角「＋ 添加」，或者在聊天里把链接发给 Claude。":"正在连接收藏夹…"}
-  else if(!a.length){em.hidden=false;em.textContent=view==="video"?"还没有带视频的收藏。上传视频后，它会在这里循环预览。":"没有符合条件的收藏。"}
+  if(!items.length){em.hidden=false;em.innerHTML=db?L("还没有收藏。点右上角「＋ 添加」，或者在聊天里把链接发给 Claude。","No saves yet. Click “＋ Add” at the top right."):L("正在连接收藏夹…","Connecting…")}
+  else if(!a.length){em.hidden=false;em.textContent=view==="video"?L("还没有带视频的收藏。上传视频后，它会在这里循环预览。","No saves with video yet."):L("没有符合条件的收藏。","No saves match.")}
   else em.hidden=true;
   const pend=items.filter(i=>i.fetchStatus==="pending").length;
   $("#banner").innerHTML=pend?`<div class="banner"><span>⏳</span><div><b>${pend} 条小红书链接等着抓取。</b>${XHS_NOTE}</div></div>`:"";
@@ -467,46 +481,47 @@ function renderDrawer(){
   media+=`<div class="thumbs">${m.map((x,i)=>`<div class="th ${i===mediaIdx?"on":""}" data-i="${i}">${x.kind==="video"?`<video muted preload="metadata" src="${esc(x.url)}#t=0.5"></video>`:`<img src="${esc(x.url)}" alt="">`}${assets?`<button class="x" data-del="${i}" title="移除">✕</button>`:""}</div>`).join("")}${assets?`<label class="th add" title="添加视频或图片">＋<input type="file" accept="video/*,image/*" multiple hidden id="moreFiles"></label>`:""}</div>`;
   let notice="";
   if(it.fetchStatus==="pending") notice=`<div class="notice pending">⏳ 这条链接还没抓取。${XHS_NOTE}</div>`;
-  if(it.fetchStatus==="failed") notice=`<div class="notice failed">⚠️ 抓不到：${esc(it.fetchNote||"原因未知")}。可以把视频或截图拖进上面的「＋」，或在下面手动写要点。</div>`;
+  if(it.fetchStatus==="failed") notice=`<div class="notice failed">⚠️ ${L("抓不到","Couldn't fetch")}：${esc(it.fetchNote||L("原因未知","unknown reason"))}${L("。可以把视频或截图拖进上面的「＋」，或在下面手动写要点。","")}</div>`;
   const body=it.body||"";
-  if(it.archived) notice+=`<div class="notice pending">已归档：不参与找回，只在「待处理」里显示。</div>`;
-  if(it.gaps) notice+=`<div class="notice pending">内容不全：${esc(it.gaps)}</div>`;
+  if(it.archived) notice+=`<div class="notice pending">${L("已归档：不参与找回，只在「待处理」里显示。","Archived: left out of matching, shown only under To process.")}</div>`;
+  if(it.gaps) notice+=`<div class="notice pending">${L("内容不全","Incomplete")}：${esc(it.gaps)}</div>`;
   const same=it.sameAs&&items.find(i=>i.id===it.sameAs);
   const info=[
-    ...(it.usedIn||[]).map(u=>`用在：${esc(u.to)}${u.at?`（${esc(u.at)}）`:""}`),
-    it.todo?`待办：${esc(it.todo)}`:"",
-    it.install?`安装：<code>${esc(it.install)}</code>`:"",
-    same?`内容已被 <button data-open="${esc(same.id)}">${esc(same.title)}</button> 完全覆盖`:""
+    ...(it.usedIn||[]).map(u=>`${L("用在","Used in")}：${esc(u.to)}${u.at?`（${esc(u.at)}）`:""}`),
+    it.todo?`${L("待办","To do")}：${esc(it.todo)}`:"",
+    it.install?`${L("安装","Install")}：<code>${esc(it.install)}</code>`:"",
+    same?L(`内容已被 <button data-open="${esc(same.id)}">${esc(same.title)}</button> 完全覆盖`,`Fully covered by <button data-open="${esc(same.id)}">${esc(tt(same))}</button>`):""
   ].filter(Boolean);
   const mine=it.mine||"";
   $("#dbody").innerHTML=`
     <div class="media">${media}</div>
     ${notice}
     ${info.length?`<div class="info">${info.join("<br>")}</div>`:""}
-    <input class="title-in" id="fTitle" value="${esc(it.title||"")}" placeholder="标题">
+    <input class="title-in" id="fTitle" value="${esc(lang==="en"?it.titleEn||"":it.title||"")}" placeholder="${L("标题","English title")}">
     <div class="fields">
-      <label>分类</label><select id="fCat">${CATS.map(c=>`<option ${c===(it.category||"未分类")?"selected":""}>${c}</option>`).join("")}</select>
-      <label>参考点</label><div class="toggles" id="fRefs">${REFS.map(r=>`<span class="chip ref ${(it.refPoints||[]).includes(r)?"on":""}" data-r="${esc(r)}">${esc(r)}</span>`).join("")}</div>
-      <label>状态</label><select id="fSt">${STATUSES.map(s=>`<option ${s===(it.status||"待看")?"selected":""}>${s}</option>`).join("")}</select>
-      <label>标签</label><input id="fTags" value="${esc((it.tags||[]).join("、"))}" placeholder="用顿号或逗号分开">
-      <label>链接</label><input id="fUrl" value="${esc(it.url||"")}" placeholder="https://">
-      <label>来源</label><select id="fSrc">${SOURCES.map(s=>`<option ${s===it.source?"selected":""}>${s}</option>`).join("")}</select>
-      ${it.category==="商品"||it.price?`<label>价格</label><input id="fPrice" value="${esc(it.price||"")}">`:""}
-      <label>备注</label><textarea id="fNote" placeholder="一两句话：为什么存它">${esc(it.note||"")}</textarea>
+      <label>${L("分类","Category")}</label><select id="fCat">${CATS.map(c=>`<option value="${esc(c)}" ${c===(it.category||"未分类")?"selected":""}>${esc(cn(c))}</option>`).join("")}</select>
+      <label>${L("参考点","Learn for")}</label><div class="toggles" id="fRefs">${REFS.map(r=>`<span class="chip ref ${(it.refPoints||[]).includes(r)?"on":""}" data-r="${esc(r)}">${esc(rn(r))}</span>`).join("")}</div>
+      <label>${L("状态","Status")}</label><select id="fSt">${STATUSES.map(s=>`<option value="${esc(s)}" ${s===(it.status||"待看")?"selected":""}>${esc(sn(s))}</option>`).join("")}</select>
+      <label>${L("标签","Tags")}</label><input id="fTags" value="${esc((lang==="en"?it.tagsEn||[]:it.tags||[]).join(L("、",", ")))}" placeholder="${L("用顿号或逗号分开","Separate with commas")}">
+      <label>${L("链接","Link")}</label><input id="fUrl" value="${esc(it.url||"")}" placeholder="https://">
+      <label>${L("来源","Source")}</label><select id="fSrc">${SOURCES.map(s=>`<option value="${esc(s)}" ${s===it.source?"selected":""}>${esc(L(s,{"小红书":"Xiaohongshu","网站":"Website","上传":"Upload","Claude 补充":"Added by Claude"}[s]||s))}</option>`).join("")}</select>
+      ${it.category==="商品"||it.price?`<label>${L("价格","Price")}</label><input id="fPrice" value="${esc(it.price||"")}">`:""}
+      <label>${L("备注","Note")}</label><textarea id="fNote" placeholder="${L("一两句话：为什么存它","A line or two: why you saved it")}">${esc(lang==="en"?it.noteEn||"":it.note||"")}</textarea>
     </div>
-    <div class="sec-h"><h3>学习笔记</h3><span class="sp"></span><button class="btn ghost" id="toggleBody">${editingBody?"完成":"编辑"}</button></div>
-    ${editingBody?`<textarea class="md-edit" id="fBody" placeholder="支持 Markdown">${esc(body)}</textarea>`:(body?`<div class="md">${window.marked?marked.parse(body):esc(body)}</div>`:`<div class="md-empty">还没有笔记。点「编辑」写，或者在聊天里让 Claude 帮你拆解。</div>`)}
-    ${(it.p||[]).length?`<div class="sec-h" style="margin-top:24px"><h3>借鉴点</h3></div><ul class="pts">${it.p.map(x=>`<li>${esc(x.z)}${x.check?` <span class="pill ref">可检查</span>`:""}</li>`).join("")}</ul>`:""}
-    <div class="sec-h" style="margin-top:24px"><h3>我的用法</h3><span class="sp"></span><button class="btn ghost" id="toggleMine">${editingMine?"完成":"编辑"}</button></div>
-    ${editingMine?`<textarea class="md-edit" id="fMine" style="min-height:140px" placeholder="支持 Markdown">${esc(mine)}</textarea>`:(mine?`<div class="md">${window.marked?marked.parse(mine):esc(mine)}</div>`:`<div class="md-empty">还没写。这里只给自己看，分享和发给模型时不带。</div>`)}
-    <p class="hint" style="margin-top:28px">收藏于 ${esc((it.createdAt||"").slice(0,10))}${it.id?` · ID ${esc(it.id)}`:""}</p>`;
+    <div class="sec-h"><h3>${L("学习笔记","Notes (Chinese)")}</h3><span class="sp"></span><button class="btn ghost" id="toggleBody">${editingBody?L("完成","Done"):L("编辑","Edit")}</button></div>
+    ${editingBody?`<textarea class="md-edit" id="fBody" placeholder="支持 Markdown">${esc(body)}</textarea>`:(body?`<div class="md">${window.marked?marked.parse(body):esc(body)}</div>`:`<div class="md-empty">${L("还没有笔记。点「编辑」写，或者在聊天里让 Claude 帮你拆解。","No notes yet.")}</div>`)}
+    ${(it.p||[]).length?`<div class="sec-h" style="margin-top:24px"><h3>${L("借鉴点","What to borrow")}</h3></div><ul class="pts">${it.p.map(x=>`<li>${esc(lang==="en"&&x.e||x.z)}${x.check?` <span class="pill ref">${L("可检查","checkable")}</span>`:""}</li>`).join("")}</ul>`:""}
+    <div class="sec-h" style="margin-top:24px"><h3>${L("我的用法","My notes")}</h3><span class="sp"></span><button class="btn ghost" id="toggleMine">${editingMine?L("完成","Done"):L("编辑","Edit")}</button></div>
+    ${editingMine?`<textarea class="md-edit" id="fMine" style="min-height:140px" placeholder="支持 Markdown">${esc(mine)}</textarea>`:(mine?`<div class="md">${window.marked?marked.parse(mine):esc(mine)}</div>`:`<div class="md-empty">${L("还没写。这里只给自己看，分享和发给模型时不带。","Nothing yet. Only you see this; it's never shared or sent to a model.")}</div>`)}
+    <p class="hint" style="margin-top:28px">${L("收藏于","Saved")} ${esc((it.createdAt||"").slice(0,10))}${it.id?` · ID ${esc(it.id)}`:""}</p>`;
   const d=$("#dbody");
   d.querySelectorAll(".th[data-i]").forEach(t=>t.onclick=e=>{if(e.target.dataset.del!==undefined)return;mediaIdx=+t.dataset.i;renderDrawer()});
   d.querySelectorAll("[data-del]").forEach(b=>b.onclick=async e=>{e.stopPropagation();if(!await askConfirm("从这条收藏里移除这个文件？"))return;const mm=(cur().media||[]).slice();mm.splice(+b.dataset.del,1);await save({media:mm})});
   const mf=d.querySelector("#moreFiles");if(mf)mf.onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;toast("上传中…");try{const add=await uploadAll(fs);await save({media:[...(cur().media||[]),...add]});toast("已添加")}catch(err){toast("上传失败："+(err.message||err.code||err))}};
   const bind=(id,key,fn)=>{const el=d.querySelector(id);if(!el)return;el.onchange=()=>save({[key]:fn?fn(el.value):el.value})};
-  bind("#fTitle","title");bind("#fCat","category");bind("#fSt","status");bind("#fUrl","url");bind("#fSrc","source");bind("#fPrice","price");bind("#fNote","note");
-  bind("#fTags","tags",v=>v.split(/[、,，\s]+/).map(s=>s.trim()).filter(Boolean));
+  const en=lang==="en";
+  bind("#fTitle",en?"titleEn":"title");bind("#fCat","category");bind("#fSt","status");bind("#fUrl","url");bind("#fSrc","source");bind("#fPrice","price");bind("#fNote",en?"noteEn":"note");
+  bind("#fTags",en?"tagsEn":"tags",v=>v.split(/[、,，\s]+/).map(s=>s.trim()).filter(Boolean));
   d.querySelector("#fRefs").onclick=e=>{const c=e.target.closest("[data-r]");if(!c)return;const s=new Set(cur().refPoints||[]);s.has(c.dataset.r)?s.delete(c.dataset.r):s.add(c.dataset.r);save({refPoints:REFS.filter(r=>s.has(r))})};
   d.querySelectorAll(".info [data-open]").forEach(b=>b.onclick=()=>openDrawer(b.dataset.open));
   d.querySelector("#toggleMine").onclick=async()=>{if(editingMine){const v=d.querySelector("#fMine").value;editingMine=false;if(v!==(cur().mine||""))await save({mine:v});else renderDrawer()}else{editingMine=true;renderDrawer()}};
@@ -568,8 +583,8 @@ function openModal(){
   if(!db){toast("还没连上数据库，稍等一下");return}
   picked=[];$("#inText").value="";$("#run").innerHTML="";$("#mhint").textContent="";renderPicked();$("#saveM").disabled=false;
   $("#aiRow").style.display=sample?"flex":"none";$("#aiChk").checked=!!sample;
-  $("#mCat").innerHTML=CATS.map(c=>`<option ${c==="未分类"?"selected":""}>${c}</option>`).join("");
-  mRefSel=new Set();$("#mRefs").innerHTML=REFS.map(r=>`<span class="chip ref" data-r="${esc(r)}">${esc(r)}</span>`).join("");
+  $("#mCat").innerHTML=CATS.map(c=>`<option value="${esc(c)}" ${c==="未分类"?"selected":""}>${esc(cn(c))}</option>`).join("");
+  mRefSel=new Set();$("#mRefs").innerHTML=REFS.map(r=>`<span class="chip ref" data-r="${esc(r)}">${esc(rn(r))}</span>`).join("");
   ["#mTitle","#mTags","#mPrice","#mNote"].forEach(s=>$(s).value="");
   syncManual();
   $("#drop").style.display=assets?"block":"none";
@@ -595,7 +610,7 @@ function runCard(steps,title,sel="#run"){
   const t0=performance.now();let timer=null;
   const draw=()=>{
     const curI=steps.findIndex(s=>s.state==="run");const done=steps.filter(s=>s.state==="done").length;
-    const now=curI>=0?steps[curI].label:(steps.some(s=>s.state==="err")?"出了点问题":"完成");
+    const now=curI>=0?steps[curI].label:(steps.some(s=>s.state==="err")?L("出了点问题","Something went wrong"):L("完成","Done"));
     $(sel).innerHTML=`<div class="run"><div class="top">${curI>=0?'<span class="spin"></span>':(steps.some(s=>s.state==="err")?"⚠️":'<span class="ok">✓</span>')}<span class="now">${esc(now)}</span><span class="tm">${((performance.now()-t0)/1000).toFixed(1)}s</span></div>
     <div class="sub"><span>${esc(title)}</span><span>${done} / ${steps.length}</span></div>
     <div class="bar">${steps.map(s=>`<i class="${s.state==="done"?"done":s.state==="run"?"cur":""}"></i>`).join("")}</div>
@@ -612,17 +627,17 @@ function runCard(steps,title,sel="#run"){
 }
 $("#saveM").onclick=async()=>{
   const text=$("#inText").value.trim();
-  if(!text&&!picked.length){$("#mhint").textContent="先粘贴内容或拖入文件";return}
+  if(!text&&!picked.length){$("#mhint").textContent=L("先粘贴内容或拖入文件","Paste something or drop a file first");return}
   $("#saveM").disabled=true;
   const url=(text.match(/https?:\/\/[^\s，。、"'<>）)]+/)||[])[0]||"";
   const xhs=isXhs(url);
   const rest=text.replace(url,"").replace(/Copy and open rednote to view the note|复制后打开【?小红书】?查看笔记[!！]?/g,"").trim();
   const useAI=sample&&$("#aiChk").checked;
-  const steps=[{label:picked.length?`上传 ${picked.length} 个文件`:"没有文件要上传",state:"wait"},{label:"写入收藏夹",state:"wait"},{label:useAI?"Claude 正在看内容、起标题、分类":"使用你填写的信息",state:"wait"},{label:xhs?"检查小红书链接":"检查链接",state:"wait"}];
-  const r=runCard(steps,"新收藏");
+  const steps=[{label:picked.length?L(`上传 ${picked.length} 个文件`,`Uploading ${picked.length} file(s)`):L("没有文件要上传","No files to upload"),state:"wait"},{label:L("写入收藏夹","Saving"),state:"wait"},{label:useAI?L("Claude 正在看内容、起标题、分类","Claude is reading it and writing the title and category"):L("使用你填写的信息","Using what you filled in"),state:"wait"},{label:xhs?L("检查小红书链接","Checking the Xiaohongshu link"):L("检查链接","Checking the link"),state:"wait"}];
+  const r=runCard(steps,L("新收藏","New save"));
   let media=[];
   try{
-    if(picked.length){r.start(0);media=await uploadAll(picked,null);r.done(0,`上传了 ${media.length} 个文件`)}else r.skip(0,"没有文件");
+    if(picked.length){r.start(0);media=await uploadAll(picked,null);r.done(0,L(`上传了 ${media.length} 个文件`,`Uploaded ${media.length} file(s)`))}else r.skip(0,L("没有文件","No files"));
     r.start(1);
     const id="i"+Date.now().toString(36);
     const guessTitle=(rest.split(/\n/)[0]||"").replace(/[\s.。…]+$/,"").slice(0,60)||(url?host(url):"")||(picked[0]?picked[0].name:"新收藏");
@@ -636,7 +651,7 @@ $("#saveM").onclick=async()=>{
       doc.note=$("#mNote").value.trim();
       if(doc.category==="商品"&&$("#mPrice").value.trim())doc.price=$("#mPrice").value.trim();
     }
-    await db.doc("items/"+id).set(doc);r.done(1,"已存进收藏夹");
+    await db.doc("items/"+id).set(doc);r.done(1,L("已存进收藏夹","Saved"));
     if(useAI){
       r.start(2);
       try{
@@ -644,7 +659,7 @@ $("#saveM").onclick=async()=>{
         for(const f of picked){if(images.length>=6)break;if(f.type.startsWith("video/")){const fr=await frameAt(f,[0.1,0.35,0.6,0.85]);images.push(...fr)}else images.push(f)}
         const lim=sample.limits?await sample.limits():{images:true};
         const prompt=`你在帮一位设计师整理灵感收藏夹。根据下面的内容${images.length&&lim.images?"和附带的截图（视频的几帧）":""}，用中文输出 JSON：
-{"title":"简短标题，可带作者，≤30字","category":"必须是其中之一：${CATS.join("、")}","refPoints":["从中选0-3个：${REFS.join("、")}"],"tags":["2-4个短标签"],"note":"一两句话说清它是什么、值得学什么","body":"Markdown 学习笔记，只写内容本身：它是怎么做的、可以学的点。不写个人用法。没有足够信息就写空字符串","p":[{"k":["1-3 个概念词"],"z":"一个借鉴点：以「学它」开头，点名具体元素","e":"同一个借鉴点的英文","check":true}],"gaps":"看不到或缺的内容，没有就写空字符串","mine":"可能怎么用在她的项目或作品集，没把握就写空字符串"}
+{"title":"简短标题，可带作者，≤30字","category":"必须是其中之一：${CATS.join("、")}","refPoints":["从中选0-3个：${REFS.join("、")}"],"tags":["2-4个短标签"],"note":"一两句话说清它是什么、值得学什么","body":"Markdown 学习笔记，只写内容本身：它是怎么做的、可以学的点。不写个人用法。没有足够信息就写空字符串","p":[{"k":["1-3 个概念词"],"z":"一个借鉴点：以「学它」开头，点名具体元素","e":"同一个借鉴点的英文","check":true}],"gaps":"看不到或缺的内容，没有就写空字符串","mine":"可能怎么用在用户的项目或作品集，没把握就写空字符串","titleEn":"title 的英文","noteEn":"note 的英文","tagsEn":["tags 的英文"]}
 借鉴点最多 3 个，只从能看到的内容里出；check 在有具体数值、CSS 写法、有名字的做法或 ✗/✓ 对照时为 true。
 只输出 JSON。不要编造看不到的内容。
 链接：${url||"无"}
@@ -663,14 +678,17 @@ $("#saveM").onclick=async()=>{
         if(Array.isArray(out.p))patch.p=out.p.slice(0,3).filter(x=>x&&x.z).map(x=>({k:Array.isArray(x.k)?x.k.map(String).slice(0,3):[],z:String(x.z),e:String(x.e||""),check:!!x.check}));
         if(out.gaps)patch.gaps=String(out.gaps);
         if(out.mine)patch.mine=String(out.mine);
+        if(out.titleEn)patch.titleEn=String(out.titleEn).slice(0,120);
+        if(out.noteEn)patch.noteEn=String(out.noteEn);
+        if(Array.isArray(out.tagsEn))patch.tagsEn=out.tagsEn.map(String).slice(0,6);
         await db.doc("items/"+id).update(patch);
-        r.done(2,`归到「${patch.category||"未分类"}」：${patch.title||doc.title}`);
-      }catch(e){await db.doc("items/"+id).update({aiStatus:"failed"}).catch(()=>{});r.fail(2,e&&e.code==="not_granted"?"没有授权 Claude 自动整理":"自动整理没成功，可以手动填")}
-    }else r.skip(2,`按你填的存进「${doc.category}」`);
+        r.done(2,L(`归到「${patch.category||"未分类"}」：${patch.title||doc.title}`,`Filed under ${cn(patch.category||"未分类")}: ${patch.titleEn||patch.title||doc.title}`));
+      }catch(e){await db.doc("items/"+id).update({aiStatus:"failed"}).catch(()=>{});r.fail(2,e&&e.code==="not_granted"?L("没有授权 Claude 自动整理","Claude wasn't allowed to sort it"):L("自动整理没成功，可以手动填","Auto-sorting failed; fill it in by hand"))}
+    }else r.skip(2,L(`按你填的存进「${doc.category}」`,`Saved under ${cn(doc.category)}`));
     r.start(3);
-    if(xhs&&!media.length)r.done(3,"小红书链接已放进「待处理」，在聊天里说「处理收藏夹」");
-    else if(xhs)r.done(3,"已有你上传的视频/图片，不用再抓");
-    else r.done(3,url?"链接已保存":"没有链接");
+    if(xhs&&!media.length)r.done(3,L("小红书链接已放进「待处理」，在聊天里说「处理收藏夹」","Xiaohongshu link moved to To process; ask Claude in chat to process it"));
+    else if(xhs)r.done(3,L("已有你上传的视频/图片，不用再抓","Your upload is enough; nothing to fetch"));
+    else r.done(3,url?L("链接已保存","Link saved"):L("没有链接","No link"));
     r.stop();
     $("#mhint").textContent="";
     setTimeout(()=>{closeModal();openDrawer(id)},xhs&&!media.length?1800:900);
@@ -680,42 +698,61 @@ $("#saveM").onclick=async()=>{
 };
 
 /* ---------- 找回参考 ---------- */
-let fRun=0,fCur=null,fNoAI=false;
+let fRun=0,fCur=null,fNoAI=false,fChecked=false,fForceOff=false;
 const fLive=()=>live().filter(i=>(i.p||[]).length);
-function fMode(){const m=$("#fMode");m.className="mode"+(sample?" ai":"");m.querySelector("span").textContent=sample?"用 Claude 匹配：读你的收藏，挑 3 条并写出借鉴点":"离线匹配：按标题、标签和借鉴点里的词挑，没有调用 AI"}
-// 中文按字切二元组，英文按词；不靠手写词典，换谁的收藏都能用
-const grams=s=>{s=String(s||"").toLowerCase();const out=s.match(/[a-z0-9]+/g)||[];for(const w of s.replace(/[^一-鿿]+/g," ").split(" "))for(let i=0;i<w.length-1;i++)out.push(w.slice(i,i+2));return out.filter(g=>!/[的了一我你在是和给做怎么个这那有用]/.test(g))};
+function fMode(){const m=$("#fMode"),sw=$("#fSwitch");sw.hidden=!sample;sw.textContent=fForceOff?L("改回 Claude 匹配","Use Claude"):L("只用离线匹配","Offline only");const ai=sample&&!fForceOff;m.className="mode"+(ai?" ai":"");m.querySelector("span").textContent=ai?L("用 Claude 匹配：读你的收藏，挑 3 条并写出借鉴点","Matching with Claude: it reads your saves, picks 3 and writes what to borrow"):fChecked?L("离线匹配：按标题、标签和借鉴点里的词挑，没有调用 AI","Offline matching: by words in titles, tags and takeaways, no AI call"):L("正在检查能不能用 Claude 匹配…","Checking whether Claude can match…")}
+function applyLang(){
+  document.documentElement.lang=lang==="en"?"en":"zh-CN";
+  document.querySelectorAll("[data-en]").forEach(el=>{if(el.dataset.zh===undefined)el.dataset.zh=el.textContent;el.textContent=lang==="en"?el.dataset.en:el.dataset.zh});
+  document.querySelectorAll("[data-en-ph]").forEach(el=>{if(el.dataset.zhPh===undefined)el.dataset.zhPh=el.placeholder;el.placeholder=lang==="en"?el.dataset.enPh:el.dataset.zhPh});
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+  fMode();render();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem("sc.lang",lang)}catch(e){}applyLang()});
+// 通用设计词汇的中英同义词：不针对某一份收藏，换谁的收藏都能用。改动后跑 shoucang/offline-match/check.js
+const SYN=[["加载","载入","loading","等待","进度","progress","spinner","转圈","骨架"],["ai","agent","智能体","模型","claude","llm","copilot"],["空状态","empty","无数据","没有数据","无结果"],["报错","错误","error","失败","异常"],["通知","提醒","alert","toast","notification"],["轮播","carousel","封面流","coverflow","画廊","gallery"],["作品集","portfolio","个人网站","case study"],["首页","落地页","官网","landing","hero","主页"],["动效","动画","motion","animation","过渡","transition","缓动","easing"],["配色","颜色","色彩","color","colour","palette","主色","强调色"],["布局","栅格","网格","grid","layout","响应式"],["导航","导航栏","顶栏","navbar","标签栏","菜单"],["登录","注册","login","表单","form","输入框"],["上传","upload","拖拽"],["按钮","button","点击","按压"],["卡片","card","仪表盘","dashboard","图表","chart","可视化"],["视频","video","产品片","宣传片","短片"],["3d","三维","webgl","three"],["插画","illustration","手绘","角色"],["字体","排版","typography","font"],["间距","spacing","留白","padding"],["地图","map","定位"],["游戏化","好玩","游戏","playful","趣味"],["实物","拟物","复古","物理","physical","retro","硬件"],["简历","resume","求职","面试","interview"],["ai味","ai 味","slop","模板感"],["提示词","prompt"],["审批","确认","approve","approval"],["心率","健康","手表","watch","穿戴"]];
+const ESTOP=new Set("a an the and or for to of in on at with my your our how what make build design app page".split(" "));
+// 字段权重：借鉴点概念和标签 > 标题 > 借鉴点 > 备注
+const fFields=i=>[[(i.p||[]).flatMap(p=>p.k||[]).concat(i.tags||[],i.tagsEn||[]).join(" "),2],[i.title+" "+(i.titleEn||""),1.5],[(i.p||[]).map(p=>p.z+" "+(p.e||"")).join(" "),1],[i.note+" "+(i.noteEn||""),.7]];
+// 中文按字切二元组，英文按词
+const grams=s=>{s=String(s||"").toLowerCase();const out=s.match(/[a-z0-9]+/g)||[];for(const w of s.replace(/[^一-鿿]+/g," ").split(" "))for(let i=0;i<w.length-1;i++)out.push(w.slice(i,i+2));return out.filter(g=>!/[的了一我你在是和给做怎么个这那有用]/.test(g)&&!ESTOP.has(g))};
 function offRank(task,exclude){
-  const docs=fLive().map(i=>({i,t:grams([i.title,i.note,(i.tags||[]).join(" "),i.category,(i.p||[]).map(p=>p.z+" "+(p.k||[]).join(" ")).join(" ")].join(" "))}));
+  const docs=fLive().map(i=>{const tf={};let len=0;for(const [t,w] of fFields(i))for(const g of grams(t)){tf[g]=(tf[g]||0)+w;len+=w}return{i,tf,len}});
   const N=docs.length;if(!N)return[];
-  const df={};docs.forEach(d=>new Set(d.t).forEach(g=>df[g]=(df[g]||0)+1));
-  const avg=docs.reduce((s,d)=>s+d.t.length,0)/N;
-  const qs=[...new Set(grams(task))].filter(g=>df[g]&&df[g]<N*.3);
-  return docs.filter(d=>!exclude.includes(d.i.id)).map(d=>{
-    const tf={};d.t.forEach(g=>tf[g]=(tf[g]||0)+1);let s=0;const hit=[];
-    for(const g of qs){const f=tf[g]||0;if(!f)continue;hit.push(g);s+=Math.log(1+(N-df[g]+.5)/(df[g]+.5))*f*2.2/(f+1.2*(.25+.75*d.t.length/avg))}
-    return{i:d.i,s,hit};
-  }).filter(x=>x.s>=1.5).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>{
-    const best=x.i.p.map(p=>({p,n:grams(p.z+" "+(p.k||[]).join(" ")).filter(g=>x.hit.includes(g)).length})).sort((a,b)=>b.n-a.n)[0].p;
-    const words=[...new Set([...(best.k||[]),...(x.i.tags||[])])].filter(w=>grams(w).some(g=>x.hit.includes(g))).slice(0,2);
-    return{i:x.i,why:words.length?`和你的任务都涉及「${words.join("」「")}」`:"标题和借鉴点里有和任务一样的词",take:best.z};
+  const df={};docs.forEach(d=>Object.keys(d.tf).forEach(g=>df[g]=(df[g]||0)+1));
+  const avg=docs.reduce((s,d)=>s+d.len,0)/N,q=task.toLowerCase();
+  // 原话算一组；任务里出现的每个同义词组单独算一组（权重 0.7）；命中的组越多加分越多
+  const groups=[{w:1,g:[...new Set(grams(task))]}];
+  for(const s of SYN)if(s.some(x=>q.includes(x)))groups.push({w:.7,g:[...new Set(s.flatMap(grams))]});
+  for(const G of groups)G.g=G.g.filter(g=>df[g]&&df[g]<N*.5);
+  const bm=(d,g)=>{const f=d.tf[g]||0;return f?Math.log(1+(N-df[g]+.5)/(df[g]+.5))*f*2.2/(f+1.2*(.25+.75*d.len/avg)):0};
+  const res=docs.filter(d=>!exclude.includes(d.i.id)).map(d=>{
+    let s=0,cov=0;const hit=[];
+    for(const G of groups){let gs=0;for(const g of G.g){const v=bm(d,g);if(v){gs+=v;hit.push(g)}}if(gs){s+=G.w*gs;cov++}}
+    return{i:d.i,s:s*(1+.5*(cov-1)),hit,cov};
+  }).filter(x=>x.cov>0).sort((a,b)=>b.s-a.s);
+  const top=res.length?res[0].s:0;
+  return res.filter(x=>x.s>=Math.max(3,top*.4)).slice(0,3).map(x=>{
+    const best=x.i.p.map(p=>({p,n:grams(p.z+" "+(p.e||"")+" "+(p.k||[]).join(" ")).filter(g=>x.hit.includes(g)).length})).sort((a,b)=>b.n-a.n)[0].p;
+    const words=[...new Set([...(lang==="en"?x.i.tagsEn||[]:[]),...(best.k||[]),...(x.i.tags||[])])].filter(w=>grams(w).some(g=>x.hit.includes(g))).slice(0,2);
+    return{i:x.i,why:words.length?L(`和你的任务都涉及「${words.join("」「")}」`,`Shared ground: ${words.join(", ")}`):L("标题和借鉴点里有和任务一样的词","Its title and takeaways use the same words as your task"),take:lang==="en"&&best.e||best.z};
   });
 }
 async function aiRank(task,exclude){
   const list=fLive();
   const cat=list.map(i=>[i.id,i.title,i.category,(i.refPoints||[]).join("/"),(i.tags||[]).join("/"),String(i.note||"").slice(0,110),i.p.map(p=>p.z).join(" ‖ ")].join(" | ")).join("\n");
-  const prompt=`你在帮一位设计师用上她收藏过的设计参考。她现在的任务：
+  const prompt=`你在帮一位设计师用上收藏过的设计参考。现在的任务：
 """${task}"""
 
-她的收藏（id | 标题 | 分类 | 参考点 | 标签 | 备注 | 借鉴点）：
+收藏（id | 标题 | 分类 | 参考点 | 标签 | 备注 | 借鉴点）：
 ${cat}
 
 挑最多 3 条真正能帮上这个任务的，最相关的放前面。跳过这些 id：${exclude.join(", ")||"无"}。
 只有设计师做这个任务时真的会打开的才挑；少于 3 条或一条都没有都可以。
-每条用简体中文写：
+每条用${L("简体中文","英文（English）")}写：
 - why：一句话（不超过 40 字）说它和任务的关系，点名这条收藏里的东西，不写「可参考」这类空话。
-- take：一个能直接照做的点，以「学它」开头，点名具体元素、数值或做法。
-都不合适就让 none 为 true，suggest 写一个短语：下次该存哪类参考。
+- take：一个能直接照做的点，以${L("「学它」","「Borrow」")}开头，点名具体元素、数值或做法。
+都不合适就让 none 为 true，suggest 用${L("中文","英文")}写一个短语：下次该存哪类参考。
 只输出 JSON：{"picks":[{"id":"…","why":"…","take":"…"}],"none":false,"suggest":""}`;
   const opts={modelTier:"default"};
   const call=sample.json?sample.json(prompt,opts):sample(prompt,opts).then(t=>JSON.parse(((t&&t.text)||"").match(/\{[\s\S]*\}/)?.[0]||""));
@@ -726,10 +763,10 @@ ${cat}
 async function find(exclude=[]){
   const task=$("#fTask").value.trim();
   if(!task){$("#fTask").focus();return}
-  if(!items.length){toast("收藏还没载入，稍等一下");return}
-  const my=++fRun,ai=!!sample&&!fNoAI;fNoAI=false;fCur=null;$("#fGo").disabled=true;
+  if(!items.length){toast(L("收藏还没载入，稍等一下","Saves are still loading"));return}
+  const my=++fRun,ai=!!sample&&!fNoAI&&!fForceOff;fNoAI=false;fCur=null;$("#fGo").disabled=true;
   const n=fLive().length;
-  const r=runCard(ai?[{label:"读懂你的任务",state:"wait"},{label:`对照 ${n} 条收藏`,state:"wait"},{label:"挑出 3 条，写借鉴点",state:"wait"}]:[{label:"拆出任务里的词",state:"wait"},{label:`对照 ${n} 条收藏的标题、标签和借鉴点`,state:"wait"},{label:"取最相关的 3 条",state:"wait"}],task,"#fout");
+  const r=runCard(ai?[{label:L("读懂你的任务","Reading your task"),state:"wait"},{label:L(`对照 ${n} 条收藏`,`Checking ${n} saves`),state:"wait"},{label:L("挑出 3 条，写借鉴点","Picking 3 and writing what to borrow"),state:"wait"}]:[{label:L("拆出任务里的词","Pulling words out of the task"),state:"wait"},{label:L(`对照 ${n} 条收藏的标题、标签和借鉴点`,`Checking titles, tags and takeaways of ${n} saves`),state:"wait"},{label:L("取最相关的 3 条","Keeping the top 3"),state:"wait"}],task,"#fout");
   try{
     r.start(0);r.done(0);r.start(1);
     const res=ai?await aiRank(task,exclude):{picks:offRank(task,exclude),suggest:""};
@@ -739,26 +776,27 @@ async function find(exclude=[]){
     fView();
   }catch(e){
     r.stop();if(my!==fRun)return;
-    const why={timeout:"等了 60 秒没有回应。",not_granted:"你没有允许这个页面调用 Claude。",rate_limited:"调用太频繁，稍等一分钟再试。"}[e&&e.code]||(e instanceof SyntaxError?"返回的内容读不懂。":"调用失败了。");
-    $("#fout").innerHTML=`<div class="fstate"><b>Claude 这次没有返回结果</b>你的收藏都在，只是这次匹配没完成。${esc(why)}<div class="mf" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="fRetry">重试</button><button class="btn blue" id="fOff">改用离线匹配</button></div></div>`;
+    const why={timeout:L("等了 60 秒没有回应。","No response after 60 seconds."),not_granted:L("你没有允许这个页面调用 Claude。","This page wasn't allowed to call Claude."),rate_limited:L("调用太频繁，稍等一分钟再试。","Rate-limited; try again in a minute.")}[e&&e.code]||(e instanceof SyntaxError?L("返回的内容读不懂。","The reply couldn't be read."):L("调用失败了。","The call failed."));
+    $("#fout").innerHTML=`<div class="fstate"><b>${L("Claude 这次没有返回结果","Claude didn't return a result this time")}</b>${L("你的收藏都在，只是这次匹配没完成。","Your saves are all here; this match just didn't finish. ")}${esc(why)}<div class="mf" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="fRetry">${L("重试","Retry")}</button><button class="btn blue" id="fOff">${L("改用离线匹配","Use offline matching")}</button></div></div>`;
     $("#fRetry").onclick=()=>find(exclude);$("#fOff").onclick=()=>{fNoAI=true;find(exclude)};
   }finally{if(my===fRun)$("#fGo").disabled=false}
 }
 function fView(){
   const c=fCur;
-  if(!c.picks.length){$("#fout").innerHTML=`<div class="fstate"><b>收藏里没有和「${esc(c.task)}」直接相关的${c.seen.length?"了":""}</b>与其硬凑 3 条不太相关的，不如直说：这类参考还没存过。${c.suggest?`下次刷到${esc(c.suggest)}，存一条进来。`:""}</div>`;return}
-  $("#fout").innerHTML=`<div class="fhead"><h3>和「${esc(c.task)}」最相关的 ${c.picks.length} 条</h3><span class="tag ${c.ai?"":"off"}">${c.ai?"Claude 匹配":"离线匹配"}</span><span class="sp"></span><button class="btn ghost" id="fMore">换一批</button></div><div class="picks">${c.picks.map(x=>{const it=items.find(i=>i.id===x.i.id)||x.i,u=(it.usedIn||[]).some(e=>e.to===c.task);
-    return `<article class="pick" data-id="${esc(it.id)}">${coverHTML(it)}<div class="pb"><div class="pt">${esc(it.title)}</div><p class="why">${esc(x.why)}</p><div class="take"><b>可以借鉴</b>${esc(x.take)}</div><div class="acts"><button class="btn" data-fopen="1">看笔记</button><button class="btn ${u?"done":""}" data-fuse="${esc(it.id)}">${u?"✓ 已用上 · 撤销":"用上了"}</button></div></div></article>`}).join("")}</div>`;
+  if(!c.picks.length){$("#fout").innerHTML=`<div class="fstate"><b>${L(`收藏里没有和「${esc(c.task)}」直接相关的${c.seen.length?"了":""}`,`${c.seen.length?"No more":"None of your"} saves relate to “${esc(c.task)}”`)}</b>${L("与其硬凑 3 条不太相关的，不如直说：这类参考还没存过。","Rather than force three weak matches: you haven't saved this kind of reference yet. ")}${c.suggest?L(`下次刷到${esc(c.suggest)}，存一条进来。`,`Next time you see ${esc(c.suggest)}, save one.`):""}</div>`;return}
+  $("#fout").innerHTML=`<div class="fhead"><h3>${L(`和「${esc(c.task)}」最相关的 ${c.picks.length} 条`,`The ${c.picks.length} saves closest to “${esc(c.task)}”`)}</h3><span class="tag ${c.ai?"":"off"}">${c.ai?L("Claude 匹配","Claude match"):L("离线匹配","Offline match")}</span><span class="sp"></span><button class="btn ghost" id="fMore">${L("换一批","Show others")}</button></div><div class="picks">${c.picks.map(x=>{const it=items.find(i=>i.id===x.i.id)||x.i,u=(it.usedIn||[]).some(e=>e.to===c.task);
+    return `<article class="pick" data-id="${esc(it.id)}">${coverHTML(it)}<div class="pb"><div class="pt">${esc(tt(it))}</div><p class="why">${esc(x.why)}</p><div class="take"><b>${L("可以借鉴","Borrow this")}</b>${esc(x.take)}</div><div class="acts"><button class="btn" data-fopen="1">${L("看笔记","Open notes")}</button><button class="btn ${u?"done":""}" data-fuse="${esc(it.id)}">${u?L("✓ 已用上 · 撤销","✓ Used · undo"):L("用上了","I used this")}</button></div></div></article>`}).join("")}</div>`;
 }
 async function toggleUsed(id){
   const it=items.find(i=>i.id===id);if(!it||!db||!fCur)return;
   const list=(it.usedIn||[]).slice(),k=list.findIndex(e=>e.to===fCur.task);let patch;
   if(k>=0){const [e]=list.splice(k,1);patch={usedIn:list,status:list.length?"用过":(e.prev||"看过")}}
   else{const d=new Date();list.push({to:fCur.task,at:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,prev:it.status||"待看"});patch={usedIn:list,status:"用过"}}
-  try{await db.doc("items/"+id).update({...patch,updatedAt:new Date().toISOString()});toast(k>=0?"已撤销":`记下了：用在「${fCur.task}」`)}
+  try{await db.doc("items/"+id).update({...patch,updatedAt:new Date().toISOString()});toast(k>=0?L("已撤销","Undone"):L(`记下了：用在「${fCur.task}」`,`Noted: used in “${fCur.task}”`))}
   catch(e){toast(e.code==="invalid_argument"?"你没有编辑权限":"保存失败，请再试一次")}
 }
 $("#fForm").onsubmit=e=>{e.preventDefault();find()};
+$("#fSwitch").onclick=()=>{fForceOff=!fForceOff;fMode()};
 $("#fEg").onclick=e=>{const b=e.target.closest("button");if(b){$("#fTask").value=b.textContent;find()}};
 $("#fout").onclick=e=>{
   const u=e.target.closest("[data-fuse]");if(u){toggleUsed(u.dataset.fuse);return}
@@ -769,7 +807,7 @@ $("#fout").onclick=e=>{
 /* ---------- boot ---------- */
 (async()=>{
   const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))view=h;
-  render();
+  applyLang();
   const slow=setTimeout(()=>{if(!items.length)$("#empty").textContent="连不上收藏夹数据，稍后再刷新试试。"},10000);
   if(!window.claude||!window.claude.use){clearTimeout(slow);$("#empty").hidden=false;$("#empty").textContent="这个页面需要在 claude.ai 打开，才能读取你的收藏夹。";return}
   try{db=await claude.use("db")}catch(e){db=null}
@@ -777,7 +815,7 @@ $("#fout").onclick=e=>{
   db.collection("items").onSnapshot(snap=>{clearTimeout(slow);items=snap.docs.map(d=>({id:d.id,...d.data()}));render()},err=>{clearTimeout(slow);$("#empty").hidden=false;$("#empty").textContent="读取失败（"+err.code+"）"});
   db.collection("sites").onSnapshot(snap=>{sites=snap.docs.map(d=>({id:d.id,...d.data()}));renderTabs();if(view==="sites")renderSites()},()=>{});
   claude.use("assets").then(a=>{assets=a;if(openId)renderDrawer()}).catch(()=>{});
-  claude.use("sample").then(s=>{sample=s;fMode()}).catch(()=>fMode());setTimeout(fMode,4000);
+  claude.use("sample").then(s=>{sample=s;fChecked=true;fMode()}).catch(()=>{fChecked=true;fMode()});setTimeout(()=>{fChecked=true;fMode()},4000);
   claude.use("user").then(u=>{me=u}).catch(()=>{});
 })();
 </script>
